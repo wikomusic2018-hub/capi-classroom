@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capi Classroom - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@300;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #ffb7b7;
+            --accent-color: #ff8b8b;
+            --font-main: 'Itim', cursive;
+            --correct-color: #a5d6a7;
+            --wrong-color: #ef9a9a;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: var(--font-main);
+            background-color: #fdf6e3;
+            overflow: hidden;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .screen.active {
+            display: flex; 
+        }
+
+        .game-title {
+            font-size: 80px;
+            color: #5d4037;
+            text-shadow: 4px 4px 0px #fff;
+            margin: 0 0 50px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .button-container {
+            position: absolute;
+            bottom: 60px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .main-btn {
+            padding: 15px 50px;
+            font-size: 28px;
+            font-family: var(--font-main);
+            cursor: pointer;
+            border: 3px solid #5d4037;
+            border-radius: 20px;
+            background-color: white;
+            color: #5d4037;
+            box-shadow: 0 8px 0px #d7ccc8, 0 8px 0px #5d4037;
+            transition: all 0.1s;
+            font-weight: bold;
+        }
+
+        .main-btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(2px);
+            box-shadow: 0 6px 0px #d7ccc8, 0 6px 0px #5d4037;
+        }
+
+        .main-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 0px 0px #d7ccc8, 0 0px 0px #5d4037;
+        }
+
+        .setting-trigger-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            width: 110px;  
+            height: 110px; 
+            display: flex;
+            align-items: center;    
+            justify-content: center; 
+            z-index: 52;
+            transition: transform 0.1s ease;
+        }
+
+        .setting-trigger-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .setting-trigger-btn:active {
+            transform: scale(0.95);
+        }
+
+        .setting-trigger-btn img {
+            width: 90%;          
+            height: 90%;
+            object-fit: contain; 
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            border: 5px solid var(--primary-color);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            z-index: 100;
+            width: 350px;
+            text-align: center;
+        }
+
+        .popup-header {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #5d4037;
+        }
+
+        .setting-item {
+            margin-bottom: 15px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            border-radius: 15px;
+            background: #eee;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-size: 18px;
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 99;
+        }
+
+        /* --- สไตล์ส่วนควิซเกม --- */
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 30px;
+            border: 4px solid #5d4037;
+            width: 80%;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 10px 0px #5d4037;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px;
+            color: #5d4037;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #5d4037;
+            padding-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 40px;
+            color: #5d4037;
+            margin-bottom: 30px;
+            min-height: 60px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            font-size: 26px;
+            font-family: var(--font-main);
+            cursor: pointer;
+            border: 3px solid #5d4037;
+            border-radius: 15px;
+            background-color: white;
+            color: #5d4037;
+            box-shadow: 0 6px 0px #5d4037;
+            transition: 0.1s;
+        }
+
+        .option-btn:hover {
+            background-color: #fff3e0;
+        }
+
+        .option-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0px #5d4037;
+        }
+
+        .feedback-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 420px;
+            background: white;
+            border-radius: 30px;
+            border: 5px solid #5d4037;
+            padding: 30px;
+            text-align: center;
+            z-index: 110;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .feedback-img {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 20px;
+        }
+
+        .feedback-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feedback-msg {
+            font-size: 24px;
+            color: #6d4c41;
+            margin-bottom: 15px;
+        }
+
+        .feedback-solution {
+            font-size: 26px;
+            color: #b71c1c;
+            background-color: #ffebee;
+            padding: 12px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px dashed #ef9a9a;
+            font-weight: bold;
+        }
+
+        /* --- สไตล์ส่วน Tutorial เพิ่มเติม --- */
+        .fullscreen-video-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .fullscreen-video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .skip-video-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            z-index: 51;
+        }
+
+        .dialogue-box-container {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid #5d4037;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 10px 0px #5d4037;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 150px;
+            z-index: 40;
+        }
+
+        .dialogue-text {
+            font-size: 32px;
+            color: #5d4037;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        /* ปรับขนาดรูปครูคาปิให้เท่ากับพื้นหลังแบบเต็มหน้าจอ */
+        .capi-instructor {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter 0.3s ease, transform 0.3s ease;
+            z-index: 39;
+        }
+
+        .capi-instructor.speaking {
+            transform: scale(1.0);
+            filter: drop-shadow(0 0px 0px rgba(0,0,0,0));
+        }
+
+        /* ตอนหยุดพูด ให้เฟสดำครูคาปิ (Brightness ลดลง) */
+        .capi-instructor.silent {
+            transform: scale(1.0);
+            filter: brightness(0.4) grayscale(0.2);
+        }
+
+        .dating-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 58;
+        }
+
+        .dating-sim-options {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 60;
+            width: 90%;
+            max-width: 480px;
+        }
+
+        .dating-option-btn {
+            background: rgba(255, 255, 255, 0.98);
+            border: 4px solid #5d4037;
+            border-radius: 20px;
+            padding: 16px 28px;
+            font-family: var(--font-main);
+            font-size: 26px;
+            color: #5d4037;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 6px 0px #5d4037, 0 8px 20px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+
+        .dating-option-btn:hover {
+            background-color: #df6a6a;
+            color: white;
+            border-color: #5d4037;
+            transform: scale(1.03) translateY(-2px);
+            box-shadow: 0 8px 0px #5d4037, 0 10px 25px rgba(0,0,0,0.35);
+        }
+
+        .dating-option-btn:active {
+            transform: scale(0.98) translateY(4px);
+            box-shadow: 0 2px 0px #5d4037, 0 4px 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. หน้าแรก (Home) -->
+    <section id="screen-home" class="screen active" style="background-image: url('screen.png');">
+        <div class="setting-trigger-btn" onclick="togglePopup('setting-popup')">
+            <img src="setting2.png" alt="Settings">
+        </div>
+        <h1 id="ui-title" class="game-title">ห้องเรียนคาปิคุง</h1>
+        <div class="button-container">
+            <button id="ui-start" class="main-btn" onclick="goToDifficulty()">Start Test</button>
+            <button id="ui-tutorial" class="main-btn" onclick="startTutorial()">Capi Class</button>
+        </div>
+    </section>
+
+    <!-- 2. หน้าวิธีเล่น (Tutorial) -->
+    <section id="screen-tutorial" class="screen" style="background-image: url('tutorial-bg.png');">
+        <div class="setting-trigger-btn" onclick="togglePopup('setting-popup')">
+            <img src="setting2.png" alt="Settings">
+        </div>
+
+        <div id="tutorial-video-container" class="fullscreen-video-container">
+            <video id="tutorial-video" src="tutorial-video.mp4" playsinline></video>
+            <button id="skip-video-btn" class="main-btn skip-video-btn" style="display: none;" onclick="endVideoAndShowDialogue()">ข้ามวิดีโอ ⏩</button>
+        </div>
+
+        <!-- เพิ่มวิดีโอ Jumpscare ซ่อนเอาไว้ -->
+        <div id="jumpscare-video-container" class="fullscreen-video-container" style="display: none; z-index: 200;">
+            <video id="jumpscare-video" src="jumpscare.mp4" playsinline></video>
+        </div>
+
+        <img id="capi-guide" class="capi-instructor silent" src="capi-idle.png" alt="Capi Guide">
+        
+        <div id="dating-overlay" class="dating-overlay"></div>
+        <div id="dating-options-container" class="dating-sim-options"></div>
+
+        <div id="dialogue-box" class="dialogue-box-container" style="display: none;">
+            <div id="dialogue-content" class="dialogue-text">บทพูดเริ่มต้น...</div>
+            
+            <div style="display: flex; justify-content: flex-end;">
+                <button id="dialogue-next-btn" class="main-btn" style="font-size: 22px; padding: 10px 30px;" onclick="nextDialogue()">ถัดไป</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. หน้าเลือกระดับความยาก (Difficulty) -->
+    <section id="screen-diff" class="screen" style="background-image: url('screen2.png');">
+        <!-- ปุ่มกลับอยู่ซ้าย ปุ่ม Setting อยู่ขวา ไม่ซ้อนกัน -->
+        <div class="setting-trigger-btn" style="right: auto; left: 20px;" onclick="goToHome()">
+            <img src="back.png" alt="Back">
+        </div>
+        <div class="setting-trigger-btn" onclick="togglePopup('setting-popup')">
+            <img src="setting2.png" alt="Settings">
+        </div>
+        
+        <h2 id="ui-diff-title" style="font-size: 60px; color: #5d4037; text-shadow: 2px 2px 0 #fff; margin-bottom: 40px; margin-top: 0;">เลือกระดับความยาก</h2>
+        <div style="display: flex; flex-direction: column; gap: 25px; width: 340px;">
+            <button class="main-btn" onclick="selectDifficulty('easy')">ง่าย [Noob]</button>
+            <button class="main-btn" onclick="selectDifficulty('normal')">ปานกลาง [Pro]</button>
+            <button class="main-btn" onclick="selectDifficulty('hard')">ยาก [Hacker]</button>
+        </div>
+    </section>
+
+    <!-- 4. หน้าทำโจทย์ (Quiz) -->
+    <section id="screen-quiz" class="screen" style="background-image: url('screen2.png');">
+        <div class="setting-trigger-btn" onclick="togglePopup('setting-popup')">
+            <img src="setting2.png" alt="Settings">
+        </div>
+
+        <div class="quiz-container">
+            <div class="quiz-info">
+                <span id="quiz-progress">ข้อที่: 1/10</span>
+                <span id="quiz-timer">เวลา: 00:00</span>
+            </div>
+            <div id="quiz-question" class="question-text">โจทย์พหุนาม</div>
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer(0)">ตัวเลือก 1</button>
+                <button class="option-btn" onclick="checkAnswer(1)">ตัวเลือก 2</button>
+                <button class="option-btn" onclick="checkAnswer(2)">ตัวเลือก 3</button>
+                <button class="option-btn" onclick="checkAnswer(3)">ตัวเลือก 4</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. หน้าสรุปผลลัพธ์ (Result) -->
+    <section id="screen-result" class="screen" style="background-image: url('screen.png');">
+        <div class="setting-trigger-btn" onclick="togglePopup('setting-popup')">
+            <img src="setting2.png" alt="Settings">
+        </div>
+
+        <div class="quiz-container" style="max-width: 450px;">
+            <h2 style="font-size: 50px; color: #5d4037; margin-top: 0;">สรุปผลการเรียน</h2>
+            <div style="font-size: 32px; color: #5d4037; margin: 20px 0;">
+                <p id="result-score">คะแนนที่ได้: 0 / 10 คะแนน</p>
+                <p id="result-time">เวลาที่ใช้ทั้งหมด: 0 วินาที</p>
+            </div>
+            <button class="main-btn" onclick="goToHome()">กลับหน้าหลัก</button>
+        </div>
+    </section>
+    
+    <div id="overlay" onclick="togglePopup('setting-popup')"></div>
+    <div id="setting-popup" class="popup">
+        <div id="ui-setting-title" class="popup-header">ตั้งค่า [Settings]</div>
+        
+        <div class="setting-item" style="margin-bottom: 15px; text-align: left;">
+            <span style="font-weight: bold; color: #5d4037;">🎵 เสียงเพลง [BGM]</span>
+            <input type="range" id="volume-bgm" min="0" max="1" step="0.1" value="0.5" oninput="updateBgmVolume(this.value)">
+        </div>
+
+        <div class="setting-item" style="margin-bottom: 15px; text-align: left;">
+            <span style="font-weight: bold; color: #5d4037;">🎬 เสียงวิดีโอ [Video]</span>
+            <input type="range" id="volume-video" min="0" max="1" step="0.1" value="0.5" oninput="updateVideoVolume(this.value)">
+        </div>
+
+        <div class="setting-item" style="margin-bottom: 15px; text-align: left;">
+            <span style="font-weight: bold; color: #5d4037;">🗣️ เสียงพูด [Voice]</span>
+            <input type="range" id="volume-voice" min="0" max="1" step="0.1" value="0.5" oninput="updateVoiceVolume(this.value)">
+        </div>
+
+        <button id="ui-ok-btn" class="close-btn" onclick="togglePopup('setting-popup')">Okay</button>
+    </div>
+
+    <div id="feedback-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:109;"></div>
+    <div id="feedback-box" class="feedback-popup">
+        <div id="feedback-title" class="feedback-title">Correct</div>
+        <img id="feedback-img" class="feedback-img" src="placeholder.png" alt="Feedback Image">
+        <div id="feedback-msg" class="feedback-msg">ข้อความปลอบใจหรือชมเชย</div>
+        <div id="feedback-sol" class="feedback-solution" style="display: none;">ข้อนี้ตอบ : ...</div>
+        <button id="feedback-next-btn" class="main-btn" style="font-size:20px; padding:10px 30px;" onclick="nextQuestion()">ลุยต่อ!</button>
+    </div>
+
+    <audio id="bgm" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="tutorial-voice"></audio>
+   
+    <script>
+        const quizDatabase = {
+            easy: [
+                { q: "(x + 1) + (x + 2) = ?", a: ["2x + 3", "2x + 1", "x² + 3", "3x + 2"], correct: 0 },
+                { q: "3x - x = ?", a: ["3", "2x", "2", "4x"], correct: 1 },
+                { q: "2(x + 3) = ?", a: ["2x + 3", "x + 6", "2x + 6", "2x² + 6"], correct: 2 },
+                { q: "(2x + 5) - (x + 2) = ?", a: ["x + 3", "3x + 7", "x - 3", "2x + 3"], correct: 0 },
+                { q: "x · x = ?", a: ["2x", "x²", "x", "x+x"], correct: 1 },
+                { q: "5x + 4x = ?", a: ["9x", "9x²", "x", "20x"], correct: 0 },
+                { q: "(x + 4) - 3 = ?", a: ["x + 7", "x - 1", "x + 1", "4x - 3"], correct: 2 },
+                { q: "0 · (x² + 5x) = ?", a: ["x² + 5x", "5x", "0", "1"], correct: 2 },
+                { q: "(2x² + 3) + (x² - 1) = ?", a: ["3x² + 2", "3x² + 4", "2x² + 2", "x² + 2"], correct: 0 },
+                { q: "4x / 2 = ?", a: ["4x", "2", "2x", "2x²"], correct: 2 }
+            ],
+            normal: [
+                { q: "(x + 2)(x + 3) = ?", a: ["x² + 5x + 6", "x² + 6x + 5", "x² + 5", "x² + 6"], correct: 0 },
+                { q: "(x - 3)(x + 3) = ?", a: ["x² - 6", "x² - 9", "x² + 9", "x² - 6x - 9"], correct: 1 },
+                { q: "(x + 2)² = ?", a: ["x² + 4", "x² + 4x + 4", "x² + 2x + 4", "x² + 4x + 2"], correct: 1 },
+                { q: "ดึงตัวร่วม: 3x² + 6x = ?", a: ["3x(x + 2)", "3(x² + 6)", "3x(x + 6)", "x(3x + 2)"], correct: 0 },
+                { q: "แยกตัวประกอบ: x² + 4x + 3", a: ["(x+1)(x+3)", "(x-1)(x-3)", "(x+2)(x+2)", "(x-1)(x+3)"], correct: 0 },
+                { q: "แยกตัวประกอบ: x² - 5x + 6", a: ["(x-2)(x-3)", "(x+2)(x+3)", "(x-1)(x-6)", "(x-2)(x+3)"], correct: 0 },
+                { q: "(2x + 1)(x - 2) = ?", a: ["2x² - 3x - 2", "2x² + 3x - 2", "2x² - 4x - 2", "2x² - 3x + 2"], correct: 0 },
+                { q: "หาค่า d: (x² + dx + 16) เป็นกำลังสองสมบูรณ์เมื่อ d = ?", a: ["4", "8", "16", "2"], correct: 1 },
+                { q: "(3x² - 2x) - (x² - 5x) = ?", a: ["2x² + 3x", "2x² - 7x", "4x² - 7x", "2x² - 3x"], correct: 0 },
+                { q: "แยกตัวประกอบ: x² - 1", a: ["(x-1)(x-1)", "(x+1)(x+1)", "(x-1)(x+1)", "x(x-1)"], correct: 2 }
+            ],
+            hard: [
+                { q: "แยกตัวประกอบ: 2x² + 5x - 3", a: ["(2x-1)(x+3)", "(2x+1)(x-3)", "(2x-3)(x+1)", "(2x+3)(x-1)"], correct: 0 },
+                { q: "(x + 2)³ = ?", a: ["x³+6x²+12x+8", "x³+8", "x³+2x²+4x+8", "x³+6x²+6x+8"], correct: 0 },
+                { q: "แยกตัวประกอบ: x³ - 8", a: ["(x-2)(x²+2x+4)", "(x-2)(x²-2x+4)", "(x-2)³", "(x+2)(x²-2x+4)"], correct: 0 },
+                { q: "เศษเหลือจากการหาร x³-2x²+3x-1 ด้วย x-1 คือ?", a: ["1", "2", "0", "-1"], correct: 0 },
+                { q: "แยกตัวประกอบ: 6x² - 11x - 10", a: ["(2x-5)(3x+2)", "3x+2", "(2x+5)(3x-2)", "(6x-5)(x+2)"], correct: 0 },
+                { q: "ถ้า x + 1/x = 3 แล้ว x² + 1/x² = ?", a: ["9", "7", "11", "6"], correct: 1 },
+                { q: "แยกตัวประกอบ: x⁴ - 13x² + 36", a: ["(x-2)(x+2)(x-3)(x+3)", "(x²-4)(x²-5)", "(x-2)²(x-3)²", "ไม่มีข้อถูก"], correct: 0 },
+                { q: "ผลบวกของรากทั้งหมดของสมการ x² - 5x + 6 = 0", a: ["5", "6", "-5", "1"], correct: 0 },
+                { q: "เศษเหลือจากการหาร 2x³-3x²+4 ด้วย x+1 คือ?", a: ["3", "-1", "9", "5"], correct: 1 },
+                { q: "แยกตัวประกอบ: ac + bd + ad + bc", a: ["(a+b)(c+d)", "(a+c)(b+d)", "(a+d)(b+c)", "ab(c+d)"], correct: 0 }
+            ]
+        };
+
+        const tutorialQuizDatabase = {
+            round1: [
+                { q: "[ทดสอบข้อ 1] (2x + 3) + (x - 1) = ?", a: ["3x + 2", "3x + 4", "2x + 2", "x + 4"], correct: 0 },
+                { q: "[ทดสอบข้อ 1] 4x - 7x = ?", a: ["-3x", "3x", "-3", "11x"], correct: 0 }
+            ],
+            round2: [
+                { q: "[ทดสอบข้อ 2] 2x · 3x = ?", a: ["6x²", "5x²", "6x", "5x"], correct: 0 },
+                { q: "[ทดสอบข้อ 2] 8x² / 2x = ?", a: ["4x", "4", "6x", "4x²"], correct: 0 }
+            ],
+            round3: [
+                { q: "[ทดสอบข้อ 3] แยกตัวประกอบ: x² - 4", a: ["(x-2)(x+2)", "(x-2)²", "(x+2)²", "x(x-4)"], correct: 0 },
+                { q: "[ทดสอบข้อ 3] (x + 1)² = ?", a: ["x² + 2x + 1", "x² + 1", "x² + x + 1", "2x + 1"], correct: 0 }
+            ]
+        };
+
+        const tutorialDialogues = [
+            { text: "สวัสดีครับนักเรียนของจารย์ วันนี้เป็นยังไงบ้างครับ?", img: "capi-talk1.png", bg: "tutorial-bg1.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "จารย์เชื่อว่ายังไง นักเรียนก็ต้องสบายดีอยู่แล้วล่ะครับ", img: "capi-talk1.png", bg: "tutorial-bg1.png", voice: "sound.mp3", isSpeaking: true },
+            {
+                text: "จารย์ให้ทายครับ ว่าวันนี้จารย์จะมาสอนเรื่องอะไร?", 
+                img: "capi-talk2.png", 
+                bg: "tutorial-bg1.png", 
+                voice: "sound.mp3", 
+                isSpeaking: true,
+                options: [
+                    { 
+                        text: "พหุนาม", 
+                        isCorrect: true,
+                        nextText: [
+                            { text: "ปิ๊งป่อง~ ใช่แล้วล่ะครับนักเรียน!", img: "capi-talk1.png" },
+                            { text: "และวันนี้จารย์จะพานักเรียนมารู้จักกับ พหุนาม ตัวจริง! เสียงจริง! ผ่านจอ!", img: "capi-talk2.png" }
+                        ] 
+                    },
+                    { 
+                        text: "พหุนาม", 
+                        isCorrect: true,
+                        nextText: [
+                            { text: "ปิ๊งป่อง~ ใช่แล้วล่ะครับนักเรียน!", img: "capi-talk1.png" },
+                            { text: "และวันนี้จารย์จะพานักเรียนมารู้จักกับ พหุนาม ตัวจริง! เสียงจริง! ผ่านจอ!", img: "capi-talk2.png" }
+                        ] 
+                    }
+                ]
+            },
+            {
+                text: "แล้วนักเรียนพอจะทราบมั้ยครับ ว่าพหุนามคืออะไร?", 
+                img: "capi-talk2.png", 
+                bg: "tutorial-bg1.png", 
+                voice: "sound.mp3", 
+                isSpeaking: true,
+                options: [
+                    { 
+                        text: "ชื่อมากมายใช่มั้ยจารย์", 
+                        isCorrect: true,
+                        nextText: [
+                            { text: "พหุ แปลว่ามาก และนามก็แปลว่าชื่อ", img: "capi-talk1.png" },
+                            { text: "รวมกันก็กลายเป็น คลาสเรียนภาษาไทยอยู่ห้องถัดไปนะครับ", img: "capi-talk1.png" },
+                            { text: "จะใช่ซะที่ไหนล่ะครับนักเรียน! พหุนามคือ", img: "capi-talk2.png" },
+                            { text: "การบวกกันของเอกนามตั้งแต่สองเอกนามขึ้นไปต่างหากล่ะครับ", img: "capi-talk2.png" }
+                        ] 
+                    },
+                    { 
+                        text: "การบวกกันของเอกนามตั้งแต่สองเอกนามขึ้นไป", 
+                        isCorrect: true,
+                        nextText: [
+                            { text: "เก่งมากครับนักเรียน! สมแล้วที่เป็นศิษย์เอกของจารย์", img: "capi-talk1.png" },
+                            { text: "ความรู้ที่เรียนมายังหลงเหลืออยู่ในเซลล์สมองสินะครับ", img: "capi-talk2.png" }
+                        ] 
+                    }
+                ]
+            },
+            { text: "ก่อนอื่นต้องรื้อฟื้นเอกนามกันก่อน", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เอกนามก็คือ นิพจน์ที่มีตัวเลข หรือที่คนเก่ง ๆ เขาเรียกกันว่า ค่าสัมประสิทธิ์ ไม่ก็ ค่าคงตัว", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ซึ่งจะอยู่ข้างหน้าตัวแปรที่ยังไม่รู้ค่า แต่ตัวเลขกับตัวแปรจะต้องอยู่ในสถานะที่คูณกันอยู่เท่านั้นนะครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "โดยที่เลขชี้กำลังของตัวแปรต้องเป็นศูนย์หรือจำนวนเต็มบวก only", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "และจำเป็นต้องมีตัวแปรแค่ตัวเดียว", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ตัวอย่างเช่น x กำลัง 0 หรือที่พวกคนเก่งใช้กันก็คือ 1", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "รวมถึง -2x และ z เป็นต้น", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            {
+                text: "นักเรียนช่วยยกตัวอย่างเอกนามสักหนึ่งนิพจน์ได้มั้ยครับ?",
+                img: "capi-talk2.png",
+                bg: "tutorial-bg2.png",
+                voice: "sound.mp3",
+                isSpeaking: true,
+                options: [  
+                    {
+                        text: "3x²",
+                        isCorrect: false,
+                        nextText: [
+                            { text: "อาจจะยังนะครับนักเรียน", img: "capi-idle.png" },
+                            { text: "อย่าลืมสิครับ ว่าเลขชี้กำลังของตัวแปรจะต้องเป็นศูนย์หรือจำนวนเต็มบวก", img: "capi-talk2.png" },
+                            { text: "ไม่เป็นไรเอาใหม่นะครับ", img: "capi-talk2.png" }
+                        ]
+                    },
+                    {
+                        text: "4/z",
+                        isCorrect: false,
+                        nextText: [
+                            { text: "ใจเย็น ๆ นะครับนักเรียน พิจารณาก่อนตอบ ไม่ต้องรีบบนะครับ", img: "capi-talk1.png" },
+                            { text: "ถ้าดูดี ๆ ตัวแปร z เป็นส่วนอยู่ เมื่อตบมันขึ้นไป เลขชี้กำลังก็จะเป็นลบครับ", img: "capi-talk1.png" },
+                            { text: "ตามสมบัติของเลขยกกำลังที่กล่าวว่า 1 ส่วน a กำลัง n เท่ากับ a กำลัง -n นั่นเองครับ", img: "capi-talk1.png" }
+                        ]
+                    },
+                    {
+                        text: "67",
+                        isCorrect: true,
+                        nextText: [
+                            { text: "ซิกเซเว่นเป็นเอกนาม ถูกหรือไม่ครับ", img: "capi-talk1.png" },
+                            { text: "และคำตอบก็คือ...คือ!", img: "capi-talk1.png" },
+                            { text: "คือออออออออออออออออออออออออออออออออออออออออออออออออออออ", img: "capi-talk1.png" },
+                            { text: "ถะ..ถ..ถูกต้องแล้วคร้าบบบบบบบบบบบบบ", img: "capi-talk2.png" },
+                            { text: "ต่อให้ซิกเซเว่นจะไม่มีตัวแปรก็ตาม แต่อย่าลืมเงื่อนไขที่ว่า ตัวแปรต้องมีเลขชี้กำลังเป็นศูนย์หรือจำนวนเต็มบวก", img: "capi-talk2.png" },
+                            { text: "ดังนั้นตัวแปรอาจจะเป็นอะไรก็ได้จะ x จะ y จะ ■■■■ ไรก็มา แต่เลขชี้กำลังจะต้องเป็นศูนย์แน่ ๆ", img: "capi-talk2.png" },
+                            { text: "ตามสมบัติของเลขยกกำลังที่กล่าวว่า", img: "capi-talk2.png" },
+                            { text: "a กำลัง 0 เท่ากับ 1 เมื่อ a ไม่เท่ากับ 0 นั่นเองครับ", img: "capi-talk2.png" }
+                        ]
+                    }
+                ]
+            },
+            { text: "รื้อฟื้นกันจบแล้ว ต่อไปจะเป็นเรื่องของพหุนามแล้วนะครับ", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "จะเริ่มจากการบวกลบพหุนามกันก่อน", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ขั้นแรกถ้ามี 2 วงเล็บใหญ่และมีลบขั้นกลาง ให้กระจายเครื่องหมายเข้าวงเล็บ ก่อนเปิดวงเล็บ", img: "capi-talk2.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "แต่ถ้าเครื่องหมายที่ขั้นกลางเป็นบวกก็สามารถเปิดวงเล็บได้เลยครับ", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ขั้นที่สอง เราจำเป็นจะต้องดูว่ามีพจน์ที่คล้ายกันมั้ย", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "และพจน์จะคล้ายกันก็ต่อเมื่อ มีตัวแปรชุดเดียวกัน และเลขชี้กำลังของตัวแปรชุดนั้นต้องเท่ากันครับ", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ถ้าให้อธิบายง่าย ๆ", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "มันก็เหมือนกับการดึงตัวร่วมนั่นแหละครับ ให้จับคู่ที่เข้าเงื่อนไขให้อยู่ด้วยกัน แล้วดึงสิ่งที่เหมือนกันออกมา", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เช่น (2x²+x-8)+(-8x²-3x+6) ขั้นแรกให้เปิดวงเล็บได้เลยครับ เพราะเครื่องหมายขั้นกลางคือบวก", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "จะได้ 2x²+x-8-8x²-3x+6 ขั้นที่สอง ให้จับคู่และนำเครื่องหมายข้างหน้าในแต่ละพจน์ไปด้วยนะครับ", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "นักเรียนเห็นมั้ยว่ามีพจน์ที่คล้ายกันถึง 3 คู่เลย", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ก็จะได้คู่ที่หนึ่ง (2x²-8x²) คู่ที่สอง (+x-3x) และคู่ที่สาม (-8+6)", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เม่ื่อบวกลบพจน์ที่คล้ายกันแล้ว ก็นำผลลัพธ์ที่ได้มาต่อกัน", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "จะได้ผลลัพธ์สุดท้ายเป็น -6x²-2x-2 นั่นเองครับ", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            {
+                text: "ระหว่างนี้มีอะไรที่ไม่เข้าใจ หรืออยากถามอะไรครูหน่อยมั้ยครับ?",
+                img: "capi-talk2.png",
+                bg: "tutorial-bg2.png",
+                voice: "sound.mp3",
+                isSpeaking: true,
+                options: [  
+                    {
+                        text: "ถ้าพจน์ไม่คล้ายกันล่ะจารย์?",
+                        isCorrect: false,
+                        nextText: [
+                            { text: "ก็ติดไว้อย่างนั้นแหละครับ", img: "capi-idle.png" },
+                            { text: "ไม่ต้องทำอะไรต่อครับ", img: "capi-talk2.png" },
+                            { text: "มีคำถามเพิ่มเติมมั้ยครับ", img: "capi-talk2.png" }
+                        ]
+                    },
+                    {
+                        text: "แล้วถ้าเลขชี้กำลังของตัวแปรไม่เท่ากันล่ะจารย์?",
+                        isCorrect: false,
+                        nextText: [
+                            { text: "ก็ตัวแปรหน้าตาเหมือนกันเราก็สามารถทำให้อยู่ในรูปอย่างง่ายได้นะครับนักเรียน", img: "capi-talk1.png" },
+                            { text: "แต่ถ้าคนละตัวแปรก็ติดเอาไวเหมือนเดิมครับ", img: "capi-talk1.png" },
+                            { text: "เช่น 3x²+5x เราสามารถดึงตัวร่วมออกมาได้ นั่นคือ x", img: "capi-talk1.png" },
+                            { text: "จะได้เป็น x(3x+5) แต่ถ้าไม่มั่นใจลองคูณกระจาย x กลับเข้าไปในวงเล็บได้นะครับ", img: "capi-talk1.png" },
+                            { text: "ถ้ามีผลลัพธ์เหมือนเดิม ก็แสดงว่าเราดึงออกมาถูกตัวแล้วล่ะครับ", img: "capi-talk1.png" },
+                            { text: "มีคำถามเพิ่มเติมมั้ยครับ", img: "capi-talk1.png" }
+                        ]
+                    },
+                    {
+                        text: "ถ้ามีตัวแปรมีมากกว่า 1 แล้วติดกันอยู่ล่ะครับ",
+                        isCorrect: false,
+                        nextText: [
+                            { text: "เป็นคำถามที่ดีนะครับ ใช้ step เดียวกันเลยแหละครับ", img: "capi-talk1.png" },
+                            { text: "ข้อแค่เข้าเงื่อนไข ไม่ว่าจะกรณีไหนก็สามารถนำมาบวกลบกันได้ครับ", img: "capi-talk1.png" },
+                            { text: "เช่น 2xy + 3xy ให้พิจารณาว่าตรงเงื่อนไขว่ามีพจน์ที่คล้ายกันหรือไม่ครับ", img: "capi-talk1.png" },
+                            { text: "นักเรียนจะสังเกตว่า ตัวแปรของเอกนามทั้งสองพจน์เป็นชุดเดียวกัน และมีเลขชี้กำลังเท่ากัน", img: "capi-talk1.png" },
+                            { text: "นั่นคือ xy นั่นเองครับ ดังนั้นพจน์ทั้งสองเป็นพจน์ที่คล้ายกัน จะได้ 2xy + 3xy = 5xy นั่นเองครับ", img: "capi-talk1.png" },
+                            { text: "มีคำถามเพิ่มเติมมั้ยครับ", img: "capi-talk1.png" }
+                        ]
+                    },
+                    {
+                        text: "เข้าใจแล้วครับจารย์",
+                        isCorrect: true,
+                        nextText: [
+                            { text: "ดีเลยครับ", img: "capi-talk1.png" },
+                            { text: "งั้นเรามาลองทำแบบฝึกหัดกันเลยดีกว่าครับ", img: "capi-talk2.png" }
+                        ]
+                    }
+                ]
+            },
+            { text: "จารย์ล้อเล่นนะครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ต่อมาจะเป็นการคูณหารพหุนาม ต้องจับยายอ่านให้ดี ๆ นะครับ เพราะมันค่อนข้างมีสิ่งที่ต้องพิจารณาเยอะไปหมดเลยล่ะครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "กรณีแรก การคูณระหว่างเอกนามกับเอกนาม โดยใช้สมบัติของเลขยกกำลัง เป็นการนำตัวเลขคูณตัวเลข และตัวแปรคูณตัวแปรครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "กรณีที่สอง การคูณระหว่างเอกนามกับพหุนาม โดยใช้สมบัติแจกแจง เป็นการนำเอกนามคูณกระจายเข้าไปในแต่ละพจน์ของพหุนามครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "กรณีที่สาม การคูณระหว่างพหุนามกับพหุนาม เป็นการนำพจน์แรกของพหุนามตัวแรกไปคูณกับแต่ละพจน์ของพหุนามตัวที่สองครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "แล้วทำแบบเดียวกันกับพจน์ตัวที่สองของพหุนามแรกครับ เมื่อคูณการะจายเข้าไปทุกพจน์แล้วให้นำผลคูณของแต่ละพจน์นั้นมาบวกกันให้เป็นพหุนามในรูปผลสำเร็จครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "อ๋อไปก่อนค่อยเอ๋อนะครับ เพราะจารย์มีสูตรให้คนเก่งแก้เมาเลขครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เพราะกรณีที่สามจะเกี่ยวกับการแยกตัวประกอบด้วยครับ เดี๋ยวได้อ้วกเป็นพหุนามแน่ครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ผมจะยกตัวอย่างง่าย ๆ ให้เห็นภาพกันก่อนนะครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เช่น (x+2)(x+3) ขั้นแรก ให้แตกวงเล็บแรกออกมา และ copy วงเล็บหลังเพิ่มมาเพื่อคูณกับพจน์ที่แตกออกมาจากวงเล็บแรก", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "จะได้ x(x+3)+2(x+3) ขั้นที่สองให้นำพจน์หน้าวงเล็บคูณกระจายเข้าไป", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "จะได้ (x²+3x)+(2x+6) ขั้นต่อไปให้นำผลลัพธ์ที่ได้มาบวกกัน ตามเงื่อนไขการบวกลบพหุนามเลยครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "จะได้ x² + 5x + 6 นั่นเองครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            {
+                text: "ระหว่างนี้มีอะไรที่ไม่เข้าใจ หรืออยากถามอะไรครูหน่อยมั้ยครับ?",
+                img: "capi-talk2.png",
+                bg: "tutorial-bg2.png",
+                voice: "sound.mp3",
+                isSpeaking: true,
+                options: [  
+                    {
+                        text: "ถ้าหน้า x² มากกว่า 1 ตัวล่ะจารย์?",
+                        isCorrect: false,
+                        nextText: [
+                            { text: "ก็ต้องดูก่อนว่าอะไรคูณกันแล้วได้พจน์แรกและพจน์หลังบ้างครับ", img: "capi-idle.png" },
+                            { text: "จากนั้นให้ลองนำคู่ของพจน์แรก และสอง มาคูณไขว้และบวกหรือลบกันให้ได้พจน์กลางครับ", img: "capi-talk2.png" },
+                            { text: "อาจจะยังไม่เห็นภาพจารย์จะลองยกตัวอย่างให้อย่างเช่น", img: "capi-talk2.png" },
+                            { text: "เช่น 2x² + 5x - 3 จะเห็นว่าพจน์แรกคือ 2x² และพจน์สุดท้ายคือ 3", img: "capi-talk2.png" },
+                            { text: "ดังนั้นเราต้องหาคู่ของตัวเลขที่คูณกันแล้วได้พจน์แรกคือ 2x × x = 2x² และพจน์หลังคือ 3 × 1 = 3", img: "capi-talk2.png" },
+                            { text: "ซึ่งพอลองนำมาจับคู่และคูณกันนั่นคือ 2x × 3 = 6x และ 1x × 1 = 1x", img: "capi-talk2.png" },
+                            { text: "และเมื่อเรานำผลลัพธ์ที่ได้มาลบกันก็จะได้พจน์กลางคือ 6x - 1x = 5x เมื่อได้พจน์กลางแล้วก็สามารถแยกวงเล็บได้เลยครับ", img: "capi-talk2.png" },
+                            { text: "ดังนั้นเราสามารถเขียนใหม่จะได้ว่า (2x + 3)(x + 1) นั่นเองครับ", img: "capi-talk2.png" },
+                            { text: "มีคำถามเพิ่มเติมมั้ยครับ", img: "capi-talk2.png" }
+                        ]
+                    },
+                    {
+                        text: "เข้าใจแล้วครับจารย์",
+                        isCorrect: true,
+                        nextText: [
+                            { text: "ดีเลยครับ", img: "capi-talk1.png" },
+                            { text: "งั้นไปต่อกันเลยนะครับ", img: "capi-talk2.png" }
+                        ]
+                    }
+                ]
+            },
+            { text: "ต่อมาจะคิดกลับกัน นั่นคือการแยกตัวประกอบครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "โจทย์จะให้มาในรูปทั่วไปของพหุนามดีกรีสองคือ ax² + bx + c โดยที่ a, b, c เป็นค่าคงตัว และ a ไม่เท่ากับ 0 ครับ ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "แยกโดยการดึงตัวร่วมอออกมา จะใช้ได้ในกรณีที่ b หรือ c = 0", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เช่น 2x² + 4x จะเห็นว่าทั้งสองพจน์มีตัวร่วมคือ 2x ดังนั้นจะได้ว่า 2x(x + 2)", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "แยกโดยการแบ่งออกเป็นสองวงเล็บ สามารถใช้ได้เกือบทุกกรณี จะแบ่งออกเป็นสองกรณีใหญ่ ๆ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "กรณีแรก a = 1 หลักการมีอยู่ว่า ให้แยกตัวแปรออกมาสองวงเล็บก่อนจะได้ (x±_)(x±_)", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "แล้วจึงหาเลขที่คูณกันแล้วได้ c และบวกกันได้ b ปล.อันนี้อิงจากรูปทั่วไปของพหุนามดีกรีสองนะครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เช่น x² + 4x + 3 อันดับแรกก็แยกวงเล็บออกมาก่อนจะได้ (x+_)(x+_)", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "“อ่าวจารย์ แล้วอย่างงี้เราจะรู้ได้งะว่าในวงเล็บควรเป็นบอกหรือลบ”", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ก็ง่าย ๆ เลยครับให้ดูเครื่องหมายของทุกพจน์ครับ ในตัวอย่างของจารย์เป็นบวกล้วนก็การันตรีเป็นบวกในวงเล็บแล้วล่ะครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ต่อไปก็ให้หาตัวเลขที่คูณกันแล้วได้ 3 และบวกกันแล้วได้ 4 ก็จะได้ตัวเลขคือ 1 และ 3 นั่นเองครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "นั่นคือ (x + 1)(x + 3) นั่นเองครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            {   text: "นักเรียนช่วยแยกตัวประกอบพหุนาม x² + 5x + 6 ให้หน่อยครับ", 
+                img: "capi-talk2.png", 
+                bg: "tutorial-bg1.png", 
+                voice: "sound.mp3", 
+                isSpeaking: true,
+                options: [
+                    { 
+                        text: "(x + 2)(x + 3)", 
+                        isCorrect: true,
+                        nextText: [
+                            { text: "เก่งมากครับนักเรียน", img: "capi-talk1.png" },
+                            { text: "งั้นเรามาเรียนต่อกันเลยนะครับ", img: "capi-talk2.png" }
+                        ] 
+                    },
+                    { 
+                        text: "(x + 1)(x + 6)", 
+                        isCorrect: false,
+                        nextText: [
+                            { text: "อาจจะยังนะครับนักเรียน", img: "capi-talk1.png" },
+                            { text: "จารย์แนะนำให้ลองดูเครื่องหมายพจน์หลังก่อนนะครับ", img: "capi-talk2.png" }
+                        ] 
+                    },
+                    { 
+                        text: "67", 
+                        isCorrect: false,
+                        nextText: [
+                            { text: "ว้าว นี่มัน หกเจ็ด!!!", img: "capi-talk1.png" },
+                            { text: "อยากให้จารย์พูดงี้ใช่มั้ยล่ะครับ แต่แย่หน่อยนะครับจารย์ไม่เบียวหกเจ็ดหรอกนะ", img: "capi-talk2.png", triggerJumpscare: true }
+                        ] 
+                    }
+
+                ]
+            },
+            { text: "ถัดมาเป็นสูตรเด็ดแก้เมาเลขสูตรแรก นั่นคือ กำลังสองสมบูรณ์ ครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "สูตรนี้เราจะใช้เมื่อพหุนามอยู่ในรูป น² + 2นล + ล² หรือ น² - 2นล + ล²", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "วิธีใช้ก็แค่เช็กว่าพจน์หน้ากับพจน์หลังจัดรูปเป็นกำลังสองได้ไหม และพจน์ตรงกลางเท่ากับสองคูณหน้าคูณหลังหรือเปล่า", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "ถ้าตรงเงื่อนไข ก็สามารถยุบเป็น (หน้า + หลัง)² หรือ (หน้า - หลัง)² ได้ทันที โดยอิงเครื่องหมายตามพจน์กลางครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "สูตรเด็ดถัดมาที่ขอบอกว่าใช้ง่ายและเจอบ่อยมาก คือ ผลต่างกำลังสอง ครับ", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "สูตรนี้ใช้ได้เมื่อเจอพหุนามดีกรีสองที่มีแค่ 2 พจน์ ลบกันอยู่ ในรูป น² - ล²", img: "capi-talk1.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "วิธีใช้คือให้ปรับทั้งสองพจน์ให้อยู่ในรูปกำลังสอง แล้วแตกออกเป็นสองวงเล็บคูณกัน คือ (หน้า - หลัง)(หน้า + หลัง) ได้เลยครับ", img: "capi-talk2.png", bg: "tutorial-bg2.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "และแล้วก็มาถึงเรื่องสุดท้าย นั่นคือ การหารพหุนาม ครับ!", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "อธิบายง่าย ๆ การหารพหุนามด้วยเอกนาม ให้กระจายตัวหารไปไว้ใต้ทุก ๆ พจน์ของตัวตั้ง แล้วคิดเลขเหมือนการหารเอกนามปกติเลยครับ", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เช่น (6x³ + 4x²) ÷ 2x ให้แยกกระจายตัวหารเป็น (6x³ ÷ 2x) + (4x² ÷ 2x)", img: "capi-talk2.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "นำตัวเลขหารตัวเลข นำเลขชี้กำลังของตัวแปรมาลบกัน จะได้ผลลัพธ์เป็น 3x² + 2x นั่นเองครับ", img: "capi-talk2.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "เป็นยังไงบ้างครับนักเรียน เรื่องพหุนามไม่ได้ยากอย่างที่คิดเลยใช่ไหมล่ะครับ!", img: "capi-talk1.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true },
+            { text: "งั้นเรามาเริ่มทำแบบฝึกหัดกันเลยดีกว่าครับ!", img: "capi-talk2.png", bg: "tutorial-bg3.png", voice: "sound.mp3", isSpeaking: true }
+        ];  
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let totalSeconds = 0;
+
+        let isTutorialMode = false;
+        let currentDialogueIndex = 0;
+        let typewriterTimeout; 
+        let hasFailedBefore = false;
+
+        let replyDialoguesQueue = [];
+        let replyQueueIndex = 0;
+        let isTyping = false; 
+        let currentSelectionWasCorrect = true; 
+
+        let correctImagesQueue = [];
+        let wrongImagesQueue = [];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function refreshImagesQueue(type) {
+            if (type === 'correct') {
+                correctImagesQueue = shuffleArray([
+                    "correct1.png", "correct2.png", "correct3.png", "correct4.png", "correct5.png",
+                    "correct6.png", "correct7.png", "correct8.png", "correct9.png", "correct10.png"
+                ]);
+            } else {
+                wrongImagesQueue = shuffleArray([
+                    "wrong1.png", "wrong2.png", "wrong3.png", "wrong4.png", "wrong5.png",
+                    "wrong6.png", "wrong7.png", "wrong8.png", "wrong9.png", "wrong10.png"
+                ]);
+            }
+        }
+
+        function getNextImage(type) {
+            if (type === 'correct') {
+                if (correctImagesQueue.length === 0) refreshImagesQueue('correct');
+                return correctImagesQueue.pop();
+            } else {
+                if (wrongImagesQueue.length === 0) refreshImagesQueue('wrong');
+                return wrongImagesQueue.pop();
+            }
+        }
+
+        function renderDialogue() {
+            const data = tutorialDialogues[currentDialogueIndex];
+            const capi = document.getElementById('capi-guide');
+            const txt = document.getElementById('dialogue-content');
+            const screenTutorial = document.getElementById('screen-tutorial');
+            const voiceAudio = document.getElementById('tutorial-voice');
+            const nextBtn = document.getElementById('dialogue-next-btn');
+            const optionsContainer = document.getElementById('dating-options-container');
+            const datingOverlay = document.getElementById('dating-overlay');
+
+            optionsContainer.style.display = "none";
+            optionsContainer.innerHTML = "";
+            datingOverlay.style.display = "none"; 
+            nextBtn.style.display = "block"; 
+
+            if(data.bg) screenTutorial.style.backgroundImage = `url('screen3.png')`;
+
+            if(data.isSpeaking) {
+                capi.className = "capi-instructor speaking";
+            } else {
+                capi.className = "capi-instructor silent";
+                capi.src = "capi-talk2.png";
+            }
+
+            voiceAudio.pause();
+            voiceAudio.currentTime = 0;
+
+            if(data.voice) {
+                voiceAudio.src = data.voice;
+                voiceAudio.loop = true; 
+                voiceAudio.play().catch(()=>{});
+            }
+
+            clearTimeout(typewriterTimeout);
+            txt.innerText = ""; 
+            typeWriter(data.text, 0, txt, data.isSpeaking, data.options);
+        }
+
+        function typeWriter(text, index, element, isSpeaking, options) {
+            const voiceAudio = document.getElementById('tutorial-voice');
+            const capi = document.getElementById('capi-guide');
+            isTyping = true; 
+
+            if (index < text.length) {
+                let currentChar = text.charAt(index);
+                if (currentChar === " ") {
+                    element.innerHTML += "&nbsp;";
+                } else {
+                    element.innerText += currentChar;
+                }
+                
+                if (isSpeaking) {
+                    const currentTimeMs = new Date().getTime();
+                    capi.src = (Math.floor(currentTimeMs / 100) % 2 === 0) ? "capi-talk1.png" : "capi-talk2.png";
+                }
+
+                index++;
+                let delay = (currentChar === " ") ? 10 : 50;
+
+                typewriterTimeout = setTimeout(() => {
+                    typeWriter(text, index, element, isSpeaking, options);
+                }, delay); 
+            } else {
+                isTyping = false; 
+                voiceAudio.loop = false;
+                voiceAudio.pause();
+                voiceAudio.currentTime = 0;
+                
+                capi.className = "capi-instructor silent";
+                capi.src = "capi-talk2.png";
+                
+                // ตรวจสอบเงื่อนไขเล่น Jumpscare หลังจากข้อความพิมพ์เสร็จแล้ว
+                if (replyDialoguesQueue.length > 0 && replyDialoguesQueue[replyQueueIndex] && replyDialoguesQueue[replyQueueIndex].triggerJumpscare) {
+                    playJumpscare();
+                    return;
+                }
+
+                if (options && options.length > 0) {
+                    showDatingOptions(options);
+                }
+            }
+        }
+
+        function playJumpscare() {
+            const bgm = document.getElementById('bgm');
+            bgm.pause();
+
+            const nextBtn = document.getElementById('dialogue-next-btn');
+            nextBtn.style.display = "none"; // ซ่อนปุ่มกดถัดไปชั่วคราว
+
+            const jsContainer = document.getElementById('jumpscare-video-container');
+            const jsVideo = document.getElementById('jumpscare-video');
+
+            jsContainer.style.display = 'flex';
+            jsVideo.volume = document.getElementById('volume-video').value;
+            jsVideo.currentTime = 0;
+
+            jsVideo.play().catch(()=>{});
+
+            jsVideo.onended = function() {
+                jsContainer.style.display = 'none';
+                bgm.play().catch(()=>{});
+                nextBtn.style.display = "block"; // แสดงปุ่มถัดไปเมื่อคลิปจบ
+            };
+        }
+
+        function showDatingOptions(options) {
+            const nextBtn = document.getElementById('dialogue-next-btn');
+            const optionsContainer = document.getElementById('dating-options-container');
+            const datingOverlay = document.getElementById('dating-overlay');
+            
+            nextBtn.style.display = "none"; 
+            optionsContainer.style.display = "flex"; 
+            datingOverlay.style.display = "block"; 
+            optionsContainer.innerHTML = "";
+            
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'dating-option-btn';
+                btn.innerText = opt.text;
+                btn.onclick = function() {
+                    selectDatingOption(opt.nextText, opt.isCorrect);
+                };
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectDatingOption(replyTextsArray, isCorrect) {
+            const optionsContainer = document.getElementById('dating-options-container');
+            const datingOverlay = document.getElementById('dating-overlay');
+
+            optionsContainer.style.display = "none";
+            optionsContainer.innerHTML = "";
+            datingOverlay.style.display = "none";
+
+            replyDialoguesQueue = replyTextsArray;
+            replyQueueIndex = 0;
+            currentSelectionWasCorrect = isCorrect; 
+            renderReplyQueue();
+        }
+
+        function renderReplyQueue() {
+            const txt = document.getElementById('dialogue-content');
+            const nextBtn = document.getElementById('dialogue-next-btn');
+            const voiceAudio = document.getElementById('tutorial-voice');
+            const capi = document.getElementById('capi-guide');
+
+            nextBtn.style.display = "block"; 
+
+            voiceAudio.src = "sound.mp3";
+            voiceAudio.loop = true;
+            voiceAudio.play().catch(()=>{});
+
+            clearTimeout(typewriterTimeout);
+            txt.innerText = "";
+            capi.className = "capi-instructor speaking"; 
+
+            const currentReplyData = replyDialoguesQueue[replyQueueIndex];
+            typeWriter(currentReplyData.text, 0, txt, true, null); 
+        }
+
+        function nextDialogue() {
+            const txt = document.getElementById('dialogue-content');
+            const voiceAudio = document.getElementById('tutorial-voice');
+            const optionsContainer = document.getElementById('dating-options-container');
+            const capi = document.getElementById('capi-guide');
+            
+            if (optionsContainer.style.display === "flex") {
+                return; 
+            }
+
+            if (isTyping) {
+                clearTimeout(typewriterTimeout);
+                isTyping = false; 
+                
+                if (replyDialoguesQueue.length > 0) {
+                    txt.innerText = replyDialoguesQueue[replyQueueIndex].text;
+                } else {
+                    txt.innerText = tutorialDialogues[currentDialogueIndex].text;
+                }
+                
+                voiceAudio.loop = false;
+                voiceAudio.pause();
+                voiceAudio.currentTime = 0;
+                
+                capi.className = "capi-instructor silent";
+                capi.src = "capi-talk2.png"; 
+
+                // เช็ก jumpscare กรณีกดเร่งข้อความจบ
+                if (replyDialoguesQueue.length > 0 && replyDialoguesQueue[replyQueueIndex] && replyDialoguesQueue[replyQueueIndex].triggerJumpscare) {
+                    playJumpscare();
+                    return;
+                }
+
+                let currentData = tutorialDialogues[currentDialogueIndex];
+                if (replyDialoguesQueue.length === 0 && currentData.options && currentData.options.length > 0) {
+                    showDatingOptions(currentData.options);
+                }
+                return; 
+            }
+
+            voiceAudio.loop = false;
+            voiceAudio.pause();
+            voiceAudio.currentTime = 0;
+            
+            if (replyDialoguesQueue.length > 0) {
+                replyQueueIndex++;
+                if (replyQueueIndex < replyDialoguesQueue.length) {
+                    renderReplyQueue();
+                    return;
+                } else {
+                    replyDialoguesQueue = [];
+                    replyQueueIndex = 0;
+                    
+                    if (!currentSelectionWasCorrect) {
+                        let currentData = tutorialDialogues[currentDialogueIndex];
+                        showDatingOptions(currentData.options);
+                        txt.innerText = currentData.text;
+                        capi.className = "capi-instructor silent";
+                        capi.src = "capi-talk2.png";
+                        return;
+                    }
+                }
+            }
+
+            currentDialogueIndex++;
+            if(currentDialogueIndex < tutorialDialogues.length) {
+                renderDialogue();
+            } else {
+                generateTutorialQuiz();
+            }
+        }
+
+        function togglePopup(popupId) {
+            const popup = document.getElementById(popupId);
+            const overlay = document.getElementById('overlay');
+            if (popup.style.display === 'block') {
+                popup.style.display = 'none';
+                overlay.style.display = 'none';
+            } else {
+                popup.style.display = 'block';
+                overlay.style.display = 'block';
+                
+                updateBgmVolume(document.getElementById('volume-bgm').value);
+                updateVideoVolume(document.getElementById('volume-video').value);
+                updateVoiceVolume(document.getElementById('volume-voice').value);
+                
+                document.getElementById('bgm').play().catch(() => {});
+            }
+        }
+
+        function changeScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goToDifficulty() { changeScreen('screen-diff'); }
+        function goToHome() { changeScreen('screen-home'); }
+
+        function selectDifficulty(level) {
+            isTutorialMode = false;
+            currentQuestions = quizDatabase[level];
+            currentQuestionIndex = 0;
+            score = 0;
+            totalSeconds = 0;
+            
+            refreshImagesQueue('correct');
+            refreshImagesQueue('wrong');
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimerClock, 1000);
+            
+            showQuestion();
+            changeScreen('screen-quiz');
+        }
+
+        function startTutorial() {
+            isTutorialMode = true;
+            currentDialogueIndex = 0;
+            replyDialoguesQueue = [];
+            replyQueueIndex = 0;
+            currentSelectionWasCorrect = true;
+            changeScreen('screen-tutorial');
+            
+            const videoContainer = document.getElementById('tutorial-video-container');
+            const video = document.getElementById('tutorial-video');
+            const skipVideoBtn = document.getElementById('skip-video-btn');
+            
+            document.getElementById('dialogue-box').style.display = 'none';
+            videoContainer.style.display = 'flex';
+            
+            if (hasFailedBefore) {
+                skipVideoBtn.style.display = 'block';
+            } else {
+                skipVideoBtn.style.display = 'none';
+            }
+            
+            const currentVol = document.getElementById('volume-video').value;
+            video.volume = currentVol;
+
+            const bgm = document.getElementById('bgm');
+            bgm.pause();
+
+            video.currentTime = 0;
+            video.play().catch(() => {});
+            video.onended = function() {
+                endVideoAndShowDialogue();
+            };
+        }
+
+        function endVideoAndShowDialogue() {
+            const video = document.getElementById('tutorial-video');
+            video.pause();
+            document.getElementById('tutorial-video-container').style.display = 'none';
+            document.getElementById('dialogue-box').style.display = 'flex';
+            
+            const bgm = document.getElementById('bgm');
+            bgm.play().catch(() => {});
+
+            renderDialogue();
+        }
+
+        function generateTutorialQuiz() {
+            const r1 = tutorialQuizDatabase.round1[Math.floor(Math.random() * tutorialQuizDatabase.round1.length)];
+            const r2 = tutorialQuizDatabase.round2[Math.floor(Math.random() * tutorialQuizDatabase.round2.length)];
+            const r3 = tutorialQuizDatabase.round3[Math.floor(Math.random() * tutorialQuizDatabase.round3.length)];
+            
+            currentQuestions = [r1, r2, r3];
+            currentQuestionIndex = 0;
+            score = 0;
+            totalSeconds = 0;
+            clearInterval(timerInterval);
+            
+            refreshImagesQueue('correct');
+            refreshImagesQueue('wrong');
+            
+            showQuestion();
+            changeScreen('screen-quiz');
+        }
+
+        function showQuestion() {
+            const qData = currentQuestions[currentQuestionIndex];
+            if(isTutorialMode) {
+                document.getElementById('quiz-progress').innerText = `แบบทดสอบบทเรียน ข้อที่: ${currentQuestionIndex + 1}/3`;
+                document.getElementById('quiz-timer').innerText = `โหมดฝึกหัด`;
+            } else {
+                document.getElementById('quiz-progress').innerText = `ข้อที่: ${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            }
+            
+            document.getElementById('quiz-question').innerText = qData.q;
+            const optionButtons = document.querySelectorAll('.option-btn');
+            for (let i = 0; i < 4; i++) {
+                optionButtons[i].innerText = qData.a[i];
+            }
+        }
+
+        function updateTimerClock() {
+            totalSeconds++;
+            const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            document.getElementById('quiz-timer').innerText = `เวลา: ${mins}:${secs}`;
+        }
+
+        function checkAnswer(selectedIndex) {
+            const qData = currentQuestions[currentQuestionIndex];
+            const isCorrect = (selectedIndex === qData.correct);
+            
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackOverlay = document.getElementById('feedback-overlay');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbImg = document.getElementById('feedback-img');
+            const fbMsg = document.getElementById('feedback-msg');
+            const fbSol = document.getElementById('feedback-sol');
+            const fbBtn = document.getElementById('feedback-next-btn');
+
+            if (isCorrect) {
+                score++;
+                fbTitle.innerText = "ปลื้มปริ่มปิติยินดีเป็นอย่างมากครับนักเรียนที่รักของจารย์";
+                fbTitle.style.color = "#2e7d32";
+                fbImg.src = getNextImage('correct');
+                fbMsg.innerText = "นี่แหลศิษย์รักของจารย์";
+                fbSol.style.display = "none";
+                fbBtn.innerText = "ไปกันต่อ!";
+            } else {
+                fbTitle.innerText = "ชอยส์นี้อาจจะยังนะครับ";
+                fbTitle.style.color = "#c62828";
+                fbImg.src = getNextImage('wrong');
+                
+                if(isTutorialMode) {
+                    hasFailedBefore = true; 
+                    fbMsg.innerText = "ไม่เป็นไรนะ กลับไปทบทวนบทเรียนกับจารย์คาปิคุงอีกรอบนะครับ!";
+                    fbBtn.innerText = "กลับไปเรียนใหม่นะครับ";
+                } else {
+                    fbMsg.innerText = "แต่จารย์ว่าจารย์สอนไปแล้วนะ(ไม่เป็นไรนะครับ คนเราต้องมีผิดพลาดกันบ้าง)";
+                    fbBtn.innerText = "ไปกันต่อ!";
+                }
+                
+                const correctAnswerText = qData.a[qData.correct];
+                fbSol.innerText = `ข้อนี้ต้องตอบ : ${correctAnswerText} นะครับ`;
+                fbSol.style.display = "block";
+            }
+
+            feedbackBox.style.display = 'block';
+            feedbackOverlay.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedback-box').style.display = 'none';
+            document.getElementById('feedback-overlay').style.display = 'none';
+
+            const lastActiveOverlayText = document.getElementById('feedback-title').innerText;
+            const wasWrong = (lastActiveOverlayText === "ชอยส์นี้อาจจะยังนะครับ");
+
+            if(isTutorialMode) {
+                if(wasWrong) {
+                    startTutorial();
+                    return;
+                } else {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < currentQuestions.length) {
+                        showQuestion();
+                    } else {
+                        alert("ยินดีด้วยครับ! คุณผ่านการทดสอบย่อยแล้ว ระบบจะพากลับสู่หน้าหลัก");
+                        goToHome();
+                    }
+                }
+            } else {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < currentQuestions.length) {
+                    showQuestion();
+                } else {
+                    clearInterval(timerInterval);
+                    showResultScreen();
+                }
+            }
+        }
+
+        function showResultScreen() {
+            document.getElementById('result-score').innerText = `คะแนนที่ได้: ${score} / ${currentQuestions.length} คะแนน`;
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            let timeString = "";
+            if (mins > 0) {
+                timeString += `${mins} นาที `;
+            }
+            timeString += `${secs} วินาที`;
+            
+            document.getElementById('result-time').innerText = `ใช้เวลาไป: ${timeString}`;
+            changeScreen('screen-result');
+        }
+
+        function updateBgmVolume(volumeValue) {
+            document.getElementById('bgm').volume = volumeValue;
+        }
+
+        function updateVideoVolume(volumeValue) {
+            const videoElement = document.getElementById('tutorial-video');
+            if(videoElement) {
+                videoElement.volume = volumeValue;
+            }
+            const jsVideo = document.getElementById('jumpscare-video');
+            if(jsVideo) {
+                jsVideo.volume = volumeValue;
+            }
+        }
+
+        function updateVoiceVolume(volumeValue) {
+            document.getElementById('tutorial-voice').volume = volumeValue;
+        }
+    </script>
+</body>
+</html>
